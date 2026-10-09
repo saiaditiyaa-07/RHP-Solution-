@@ -1,0 +1,168 @@
+#include<bits/stdc++.h>
+using namespace std;
+class sofa{
+	public:
+		int fr,fc,sr,sc;
+		sofa(int fr,int fc,int sr,int sc){
+			this->fr=fr;
+			this->fc=fc;
+			this->sr=sr;
+			this->sc=sc;
+		}
+};
+int main(){
+	int R,C;
+	cin>>R>>C;
+	vector<vector<char>> arr(R,vector<char> (C));
+	for(int i=0;i<R;i++){
+		for(int j=0;j<C;j++){
+			cin>>arr[i][j];
+		}
+	}
+	vector<vector<int>> dir={{0,1},{1,0}};
+	queue<sofa> q;
+	set<tuple<int,int,int,int>> vis;
+	for(int i=0;i<R;i++){
+		for(int j=0;j<C;j++){
+			if(arr[i][j]=='s'){
+				for(int k=0;k<2;k++){
+					int nr=i+dir[k][0];
+					int nc=j+dir[k][1];
+					if(nr>=0 && nr<R && nc>=0 && nc<C && arr[nr][nc]=='s'){
+						sofa ob{i,j,nr,nc};
+						vis.insert({i,j,nr,nc});
+						q.push(ob);
+					}
+				}
+			}
+		}
+	}
+	int steps=0;
+	vector<vector<int>> dirlr={{0,-1},{0,1}};
+	vector<vector<int>> dirud={{-1,0},{1,0}};
+	while(!q.empty()){
+		int sz=q.size();
+		//cout<<steps<< " -> "<<q.size()<<endl; 
+		while(sz--){
+			sofa curr=q.front();
+			q.pop();
+			//cout<<curr.fr<<" "<<curr.fc<<"->"<<curr.sr<<" "<<curr.sc<<endl;
+			if(arr[curr.fr][curr.fc]=='S' && arr[curr.sr][curr.sc]=='S'){
+				cout<<steps<<endl;
+				continue;
+			}
+			if(curr.fr==curr.sr){
+				int nrl=curr.fr+dirlr[0][0];
+				int ncl=curr.fc+dirlr[0][1];
+				if(nrl>=0 && nrl<R && ncl>=0 && ncl<C && arr[nrl][ncl]!='h' && !vis.count({nrl,ncl,curr.fr,curr.fc})){
+					sofa ob{nrl,ncl,curr.fr,curr.fc};
+					vis.insert({nrl,ncl,curr.fr,curr.fc});
+					q.push(ob);
+				}
+				int nrr=curr.sr+dirlr[1][0];
+				int ncr=curr.sc+dirlr[1][1];
+				if(nrr>=0 && nrr<R && ncr>=0 && ncr<C && arr[nrr][ncr]!='h' && !vis.count({curr.sr,curr.sc,nrr,ncr})){
+					sofa ob{curr.sr,curr.sc,nrr,ncr};
+					vis.insert({curr.sr,curr.sc,nrr,ncr});
+					q.push(ob);
+				}
+				if(curr.fr>0 && arr[curr.fr-1][curr.fc]!='h' && arr[curr.sr-1][curr.sc]!='h' && !vis.count({curr.fr-1,curr.fc,curr.sr-1,curr.sc})){
+					sofa ob{curr.fr-1,curr.fc,curr.sr-1,curr.sc};
+					vis.insert({curr.fr-1,curr.fc,curr.sr-1,curr.sc});
+					q.push(ob);
+				}
+				if(curr.fr<R-1 && arr[curr.fr+1][curr.fc]!='h' && arr[curr.sr+1][curr.sc]!='h' && !vis.count({curr.fr+1,curr.fc,curr.sr+1,curr.sc})){
+					sofa ob{curr.fr+1,curr.fc,curr.sr+1,curr.sc};
+					vis.insert({curr.fr+1,curr.fc,curr.sr+1,curr.sc});
+					q.push(ob);
+				}
+				
+				for(int k=0;k<2;k++){
+					int nrf=curr.fr+dirud[k][0];
+					int ncf=curr.fc+dirud[k][1];
+					int nrs=curr.sr+dirud[k][0];
+					int ncs=curr.sc+dirud[k][1];
+					if(nrf>=0 && nrf<R && ncf>=0 && ncf<C && nrs>=0 && nrs<R && ncs>=0 && ncs<C && arr[nrf][ncf]!='h' && arr[nrs][ncs]!='h'){
+						if(k==0 && !vis.count({nrf,ncf,curr.fr,curr.fc})){
+							sofa ob{nrf,ncf,curr.fr,curr.fc};
+							vis.insert({nrf,ncf,curr.fr,curr.fc});
+							q.push(ob);
+						}
+						if(k==0 && !vis.count({nrs,ncs,curr.sr,curr.sc})){
+							sofa ob{nrs,ncs,curr.sr,curr.sc};
+							vis.insert({nrs,ncs,curr.sr,curr.sc});
+							q.push(ob);
+						}
+						if(k==1 && !vis.count({curr.fr,curr.fc,nrf,ncf})){
+							sofa ob{curr.fr,curr.fc,nrf,ncf};
+							vis.insert({curr.fr,curr.fc,nrf,ncf});
+							q.push(ob);
+						}
+						if(k==1 && !vis.count({curr.sr,curr.sc,nrs,ncs})){
+							sofa ob{curr.sr,curr.sc,nrs,ncs};
+							vis.insert({curr.sr,curr.sc,nrs,ncs});
+							q.push(ob);
+						}
+					}
+				}
+			}
+			else{
+				int nrl=curr.fr+dirud[0][0];
+				int ncl=curr.fc+dirud[0][1];
+				if(nrl>=0 && nrl<R && ncl>=0 && ncl<C && arr[nrl][ncl]!='h' && !vis.count({nrl,ncl,curr.fr,curr.fc})){
+					sofa ob{nrl,ncl,curr.fr,curr.fc};
+					vis.insert({nrl,ncl,curr.fr,curr.fc});
+					q.push(ob);
+				}
+				int nrr=curr.sr+dirud[1][0];
+				int ncr=curr.sc+dirud[1][1];
+				if(nrr>=0 && nrr<R && ncr>=0 && ncr<C && arr[nrr][ncr]!='h' && !vis.count({curr.sr,curr.sc,nrr,ncr})){
+					sofa ob{curr.sr,curr.sc,nrr,ncr};
+					vis.insert({curr.sr,curr.sc,nrr,ncr});
+					q.push(ob);
+				}
+				if(curr.fc>0 && arr[curr.fr][curr.fc-1]!='h' && arr[curr.sr][curr.sc-1]!='h' && !vis.count({curr.fr,curr.fc-1,curr.sr,curr.sc-1})){
+					sofa ob{curr.fr,curr.fc-1,curr.sr,curr.sc-1};
+					vis.insert({curr.fr,curr.fc-1,curr.sr,curr.sc-1});
+					q.push(ob);
+				}
+				if(curr.fc<C-1 && arr[curr.fr][curr.fc+1]!='h' && arr[curr.sr][curr.sc+1]!='h' && !vis.count({curr.fr,curr.fc+1,curr.sr,curr.sc+1})){
+					sofa ob{curr.fr,curr.fc+1,curr.sr,curr.sc+1};
+					vis.insert({curr.fr,curr.fc+1,curr.sr,curr.sc+1});
+					q.push(ob);
+				}
+				
+				for(int k=0;k<2;k++){
+					int nrf=curr.fr+dirlr[k][0];
+					int ncf=curr.fc+dirlr[k][1];
+					int nrs=curr.sr+dirlr[k][0];
+					int ncs=curr.sc+dirlr[k][1];
+					if(nrf>=0 && nrf<R && ncf>=0 && ncf<C && nrs>=0 && nrs<R && ncs>=0 && ncs<C && arr[nrf][ncf]!='h' && arr[nrs][ncs]!='h'){
+						if(k==0 && !vis.count({nrf,ncf,curr.fr,curr.fc})){
+							sofa ob{nrf,ncf,curr.fr,curr.fc};
+							vis.insert({nrf,ncf,curr.fr,curr.fc});
+							q.push(ob);
+						}
+						if(k==0 && !vis.count({nrs,ncs,curr.sr,curr.sc})){
+							sofa ob{nrs,ncs,curr.sr,curr.sc};
+							vis.insert({nrs,ncs,curr.sr,curr.sc});
+							q.push(ob);
+						}
+						if(k==1 && !vis.count({curr.fr,curr.fc,nrf,ncf})){
+							sofa ob{curr.fr,curr.fc,nrf,ncf};
+							vis.insert({curr.fr,curr.fc,nrf,ncf});
+							q.push(ob);
+						}
+						if(k==1 && !vis.count({curr.sr,curr.sc,nrs,ncs})){
+							sofa ob{curr.sr,curr.sc,nrs,ncs};
+							vis.insert({curr.sr,curr.sc,nrs,ncs});
+							q.push(ob);
+						}
+					}
+				}
+			}
+		}
+		steps++;
+	}
+	cout<<"Impossible";
+}

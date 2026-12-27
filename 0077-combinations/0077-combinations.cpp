@@ -5,13 +5,12 @@ public:
             ans.push_back(res);
             return;
         }
-        if(strt==n+1){
-            return;
+        for(int i=strt;i<=n;i++){
+            res.push_back(i);
+            dfs(i+1,res,ans,n,k);
+            res.pop_back();
         }
-        res.push_back(strt);
-        dfs(strt+1,res,ans,n,k);
-        res.pop_back();
-        dfs(strt+1,res,ans,n,k);
+        
     }
     vector<vector<int>> combine(int n, int k) {
         vector<vector<int>> ans;
